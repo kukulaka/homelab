@@ -1,4 +1,3 @@
-# homelab
 # Family Messenger & Backup Infrastructure (`west-us-1` & `uk-central-1`)
 
 A cloud-independent, geo-redundant self-hosted platform designed to survive major third-party cloud, CDN, and DNS outages.
@@ -28,7 +27,7 @@ flowchart TB
     subgraph US["west-us-1 (Redmond, WA - Primary HA Site)"]
         direction TB
         US_Ingress["Traefik Ingress + cert-manager (DNS-01)"]
-        
+
         subgraph US_K3s["3-Node K3s Cluster (Embedded etcd Quorum)"]
             US_App["Custom Messenger API & WebSocket Pods"]
             US_Broker["Redis Sentinel / NATS<br/>(Multi-Node WS Fan-Out)"]
@@ -53,7 +52,7 @@ flowchart TB
         subgraph UK_K3s["Single-Node K3s (Embedded SQLite)"]
             UK_App["Custom Messenger API & WebSocket Pod"]
             UK_DB["PostgreSQL Replica"]
-            UK_Garage["Garage S3 Node (Zone: uk-central-1)<br/>Internal 2.5&quot; SATA SSD"]
+            UK_Garage["Garage S3 Node (Zone: uk-central-1)<br/>Internal 2.5-inch SATA SSD"]
             UK_App <--> UK_DB
             UK_App -->|"Presigned S3 URLs"| UK_Garage
         end
@@ -105,7 +104,3 @@ Designed as a single-box hybrid node to minimise cost while maintaining full sof
 1. **Zero Cloud Dependencies:** Authentication, DNS resolution (Headscale Split DNS), TLS certificates (Let's Encrypt DNS-01 cached locally), media storage (Garage S3), and Web Push (self-hosted VAPID) operate independently of AWS, Azure, Google Cloud, and Cloudflare.
 2. **Collision-Free Data Sync:** Both regions generate time-sortable **UUIDv7** primary keys so messages created during a transatlantic network partition merge cleanly once reconnected.
 3. **Automatic PWA Failover:** The client Service Worker caches the app shell locally, queues outbound messages in **IndexedDB**, and fails over between `west-us-1` and `uk-central-1` endpoints automatically.
-Use code with caution.
-If you'd like to keep building out the repository, I can generate:
-A starter docker-compose.yml + garage.toml for the 2-zone S3 setupThe K3s manifests for Headscale and CloudNativePGA repo folder structure (infra/, app/, docs/) ready to initialise with Git
-Let me know what you'd like to add next.
